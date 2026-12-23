@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+/* shadcn/ui 风格设计令牌（暗色主题，颜色值直接写在 :root，再映射进 Tailwind v4 的 @theme） */
+:root {
+  --background: #07060b;
+  --foreground: #f4eede;
+  --card: #100d18;
+  --card-foreground: #f4eede;
+  --popover: #17131f;
+  --popover-foreground: #f4eede;
+  --primary: #e9c46a;
+  --primary-foreground: #1c1405;
+  --secondary: #201a2c;
+  --secondary-foreground: #f1e9d8;
+  --muted: #191522;
+  --muted-foreground: #a69dba;
+  --accent: #2a2138;
+  --accent-foreground: #f8e9c0;
+  --destructive: #f87171;
+  --destructive-foreground: #1b0505;
+  --border: #2c2439;
+  --input: #2f2740;
+  --ring: #e9c46a;
+  --radius: 0.9rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  --font-serif:
+    "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    background-color: var(--background);
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--color-foreground);
+    background:
+      radial-gradient(1100px 520px at 8% -12%, rgba(233, 196, 106, 0.12), transparent 62%),
+      radial-gradient(900px 520px at 104% -4%, rgba(124, 58, 237, 0.16), transparent 62%),
+      radial-gradient(900px 700px at 50% 118%, rgba(52, 211, 153, 0.07), transparent 62%), var(--background);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Radix Tooltip 的进出场动画（不额外引入 tailwindcss-animate） */
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tooltip-content[data-state="delayed-open"],
+.tooltip-content[data-state="instant-open"] {
+  animation: tooltip-in 0.14s ease-out;
+}
+
+/* 出口 E 的呼吸光效 */
+@keyframes exit-pulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1px rgba(52, 211, 153, 0.55),
+      0 0 6px rgba(52, 211, 153, 0.35);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 1px rgba(52, 211, 153, 0.95),
+      0 0 16px rgba(52, 211, 153, 0.7);
+  }
+}
+
+.cell-exit-glow {
+  animation: exit-pulse 1.9s ease-in-out infinite;
+}
+
+/* 细腻的滚动条 */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(233, 196, 106, 0.25) transparent;
+}
+
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(233, 196, 106, 0.25);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell-exit-glow {
+    animation: none;
+  }
+}

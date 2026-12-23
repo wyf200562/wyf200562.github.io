@@ -83,7 +83,7 @@ node src/main.ts --help                          # 帮助
 
 - `cells: HashMap<"x,y", Cell>` —— 完整地图网格（墙/地板/出口/锁门/是否房间），共 377 格。
 - `items: HashMap<"x,y", Item>` —— 地面道具（`treasure` / `key` / `trap`）。
-- `inventory: HashMap<string, number>` —— 背包计数（`keys`、`treasures`）。
+- `inventory: HashMap<string, number>` —— 背包计数（初始为空，拾取时才插入 `keys` / `treasures`，数量归零时删除）。
 - `flags: HashMap<string, boolean>` —— 局面标记（`won`、`lost`）。
 - `MOVES: HashMap<string, [number, number]>` 与 `KEYMAP: HashMap<string, string>` —— 方向向量与按键映射。
 - HUD 下方实时显示 `entries / buckets / load / rehashes / collisions / avgProbe / maxProbe`；浏览器版在右侧高亮统计卡片中展示同一组指标及道具/背包/标记三张表。

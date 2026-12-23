@@ -174,7 +174,7 @@ class Game {
 | --- | --- | --- | --- | --- | ---: | --- |
 | `cells` | 地图表 | 坐标字符串 `"x,y"`，如 `"5,2"` | `Cell { wall, exit, door, room }` | 11 | 377 | 条目数不变；挖路/开门原地改字段（`wall=false`、`door=false` 等） |
 | `items` | 物品表 | 坐标字符串 `"x,y"` | `"treasure"` / `"key"` / `"trap"` | 11 | 7（3 宝物、1 钥匙、3 陷阱） | 拾取或踩陷阱时 `delete`，条目数减少 |
-| `inventory` | 背包表 | `"keys"` / `"treasures"` | 数字（数量） | 5 | 2 | 拾取、开门时 `set` 新数量 |
+| `inventory` | 背包表 | `"keys"` / `"treasures"` | 数字（数量） | 5 | 0 | 拾取时 `set` 新数量；数量归零时 `delete` |
 | `flags` | 标记表 | `"won"` / `"lost"` | 布尔 | 5 | 0 | 通关或失败时 `set(..., true)`，条目数变 1 |
 | `MOVES` | 方向表 | `"w"/"a"/"s"/"d"` | `[dx, dy]` 位移向量 | 7 | 4 | 不变 |
 | `KEYMAP` | 按键映射 | 方向键名 / 方向字母 | 方向字母 | 17 | 8 | 不变 |

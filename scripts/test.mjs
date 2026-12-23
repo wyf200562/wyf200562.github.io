@@ -118,19 +118,20 @@ ok("规则与通关路径: 种子 20261217 执行内置脚本获胜，统计与 
   const { Game, DEMO_SCRIPT, DEFAULT_SEED } = api;
   const g = new Game(DEFAULT_SEED);
   assert.equal(g.hp, 6);
-  assert.equal(g.inventory.get("keys"), 0);
-  assert.equal(g.inventory.get("treasures"), 0);
+  assert.equal(g.inventory.get("keys"), undefined);
+  assert.equal(g.inventory.get("treasures"), undefined);
+  assert.equal(g.inventory.stats().entries, 0);
   const events = [];
   for (const ch of DEMO_SCRIPT) {
     if (g.over()) break;
     events.push(...g.step(ch).events.map((e) => e.text));
   }
-  assert.equal(g.flags.has("won"), true);
-  assert.equal(g.flags.has("lost"), false);
+  assert.equal(g.won, true);
+  assert.equal(g.lost, false);
   assert.equal(g.steps, 47);
   assert.equal(g.hp, 6);
   assert.equal(g.inventory.get("treasures"), 3);
-  assert.equal(g.inventory.get("keys"), 0);
+  assert.equal(g.inventory.get("keys"), undefined);
   assert.ok(events.some((t) => t.includes("拾取钥匙")));
   assert.ok(events.some((t) => t.includes("拾取宝物")));
   assert.ok(events.includes("用掉 1 把钥匙打开了锁门"));
@@ -145,10 +146,9 @@ ok("规则与通关路径: 种子 20261217 执行内置脚本获胜，统计与 
   assert.equal(it.entries, 3);
   assert.equal(it.buckets, 11);
   assert.equal(it.collisions, 1);
-  assert.equal(inv.entries, 2);
+  assert.equal(inv.entries, 1);
   assert.equal(inv.buckets, 5);
-  assert.equal(g.flags.size, 1);
-  // 看点结束后不能继续移动
+    // 看点结束后不能继续移动
   const after = g.step("w");
   assert.equal(after.moved, false);
   assert.equal(after.events.length, 0);
@@ -222,8 +222,8 @@ ok("规则: 连踩 3 个陷阱扣光 6 HP，进入失败状态", () => {
   }
   assert.equal(trapHits, 3);
   assert.equal(g.hp, 0);
-  assert.equal(g.flags.has("lost"), true);
-  assert.equal(g.flags.has("won"), false);
+  assert.equal(g.lost, true);
+  assert.equal(g.won, false);
   assert.match(g.result(), /失败/);
 });
 

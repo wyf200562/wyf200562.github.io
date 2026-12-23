@@ -59,7 +59,6 @@
   h1 { margin: 0; font-family: var(--serif); font-size: clamp(20px, 2.2vw, 27px); font-weight: 700; letter-spacing: .045em; color: #f7e9c2; line-height: 1.2; text-shadow: 0 2px 18px rgba(233, 196, 106, .22); }
   h1 .dot { color: var(--gold); margin: 0 .1em; }
   h1 .en { font-family: Georgia, "Times New Roman", serif; font-size: .84em; font-weight: 500; letter-spacing: .02em; color: var(--gold); }
-  .tagline { margin: 4px 0 0; font-size: 12px; color: var(--muted); letter-spacing: .03em; }
   .seed-chip {
     display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
     border: 1px solid var(--line); background: rgba(19, 16, 27, .8); font-family: var(--mono); font-size: 12.5px; color: var(--gold-bright);
@@ -246,50 +245,26 @@
     background: radial-gradient(340px 130px at 88% -12%, rgba(233, 196, 106, .18), transparent 72%);
   }
   .stats-head { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .stats-head h2, .log-head h2 { margin: 0; font-family: var(--serif); font-size: 15px; letter-spacing: .045em; color: var(--gold-bright); }
-  .stats-sub { margin: 3px 0 0; font-size: 10.5px; color: var(--muted); }
+  .stats-head h2 { margin: 0; font-family: var(--serif); font-size: 15px; letter-spacing: .045em; color: var(--gold-bright); }
+  .stats-sub { margin: 3px 0 0; font-size: 11.5px; color: var(--muted); }
   .badge { flex: 0 0 auto; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: #211708; background: linear-gradient(180deg, #f5dc90, #cfa347); white-space: nowrap; }
   .stats-main { position: relative; display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 7px; margin-top: 11px; }
   .stat { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 9px; border-radius: 10px; background: rgba(9, 8, 14, .52); border: 1px solid rgba(255, 255, 255, .055); }
-  .stat-label { font-size: 9.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-  .stat-label em { font-style: normal; font-size: 9px; color: var(--gold-dim); letter-spacing: 0; }
+  .stat-label { font-size: 11.5px; letter-spacing: .02em; color: var(--muted); line-height: 1.3; white-space: normal; }
+  .stat-label em { font-style: normal; font-size: 10.5px; color: var(--gold-dim); letter-spacing: 0; }
   .stat-value { font-family: var(--mono); font-size: 19px; font-weight: 800; line-height: 1.15; color: var(--gold-bright); }
   .stat-load .stat-value { color: #f8ecc9; }
   .load-bar { position: relative; height: 8px; margin-top: 9px; border-radius: 999px; background: rgba(7, 6, 11, .85); border: 1px solid rgba(255, 255, 255, .07); overflow: hidden; }
   .load-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #b8862f, #f5dc90); transition: width .28s ease; }
   .load-fill.hot { background: linear-gradient(90deg, #e9a23b, #fb7185); }
   .load-threshold { position: absolute; top: 0; right: 0; bottom: 0; width: 2px; background: rgba(255, 255, 255, .32); }
-  .load-hint { position: relative; margin: 6px 0 0; font-size: 10px; color: var(--faint); }
+  .load-hint { position: relative; margin: 6px 0 0; font-size: 11px; color: var(--faint); }
   .stats-grid { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
   .mini { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 4px; text-align: center; border-radius: 8px; background: rgba(9, 8, 14, .4); border: 1px solid rgba(255, 255, 255, .045); }
-  .mini span { font-family: var(--mono); font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini span { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mini b { font-family: var(--mono); font-size: 13px; color: var(--ink); }
-  .stats-other { position: relative; display: flex; flex-direction: column; gap: 4px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(233, 196, 106, .17); font-size: 10.5px; color: var(--muted); }
+  .stats-other { position: relative; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(233, 196, 106, .17); font-size: 11.5px; color: var(--muted); }
   .stats-other b { font-family: var(--mono); font-weight: 600; color: #d6cee5; }
-
-  /* ---------- 日志 ---------- */
-  .log-panel { padding: 13px 14px; }
-  .log-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-  .log-count { font-family: var(--mono); font-size: 10px; color: var(--faint); }
-  .log-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; max-height: 168px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(233, 196, 106, .28) transparent; }
-  .log-list::-webkit-scrollbar { width: 6px; }
-  .log-list::-webkit-scrollbar-thumb { background: rgba(233, 196, 106, .25); border-radius: 999px; }
-  .log-entry { display: grid; grid-template-columns: 34px 7px minmax(0, 1fr); gap: 6px; align-items: baseline; padding: 5px 7px; border-radius: 8px; background: rgba(255, 255, 255, .026); border: 1px solid rgba(255, 255, 255, .032); font-size: 12px; line-height: 1.45; }
-  .log-turn { font-family: var(--mono); font-size: 9px; color: var(--faint); text-align: right; white-space: nowrap; }
-  .log-dot { width: 6px; height: 6px; border-radius: 50%; align-self: center; background: #8b83a0; box-shadow: 0 0 6px rgba(139, 131, 160, .45); }
-  .log-text { min-width: 0; overflow-wrap: anywhere; color: #dcd5e8; }
-  .log-good .log-dot { background: var(--gold); box-shadow: 0 0 8px rgba(233, 196, 106, .75); }
-  .log-good .log-text { color: #fbe7b0; }
-  .log-door .log-dot { background: var(--door); box-shadow: 0 0 8px rgba(251, 146, 60, .7); }
-  .log-door .log-text { color: #fed7aa; }
-  .log-bad .log-dot { background: var(--trap); box-shadow: 0 0 8px rgba(248, 113, 113, .75); }
-  .log-bad .log-text { color: #fecaca; }
-  .log-win { background: rgba(52, 211, 153, .09); border-color: rgba(52, 211, 153, .26); }
-  .log-win .log-dot { background: var(--exit); box-shadow: 0 0 8px rgba(52, 211, 153, .8); }
-  .log-win .log-text { color: #a7f3d0; font-weight: 600; }
-  .log-lose { background: rgba(239, 68, 68, .1); border-color: rgba(239, 68, 68, .3); }
-  .log-lose .log-dot { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, .8); }
-  .log-lose .log-text { color: #fecaca; font-weight: 600; }
 
   /* ---------- 结算覆盖层 ---------- */
   .overlay {
@@ -316,11 +291,90 @@
   .overlay-stat b { font-family: var(--mono); font-size: 12px; color: var(--ink); }
   .overlay-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 
+  /* ---------- 游戏内哈希表动态可视化 ---------- */
+  .hash-viz-panel {
+    position: relative; margin-top: 12px; padding: 12px;
+    border-color: rgba(233, 196, 106, .28);
+    background: linear-gradient(158deg, rgba(38, 31, 27, .9), rgba(22, 19, 29, .95) 58%, rgba(17, 15, 24, .96));
+    box-shadow: 0 0 0 1px rgba(233, 196, 106, .08), 0 16px 40px rgba(0, 0, 0, .4);
+  }
+  .viz-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }
+  .viz-card {
+    min-width: 0; padding: 12px; border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, .07); background: rgba(9, 8, 14, .46);
+    transition: border-color .25s ease, box-shadow .25s ease;
+  }
+  .viz-card.rehashed { border-color: rgba(251, 191, 36, .65); box-shadow: 0 0 22px rgba(251, 191, 36, .18); }
+  .viz-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; margin-bottom: 9px; }
+  .viz-card-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: #f2e7cd; white-space: nowrap; }
+  .viz-card-head code { font-family: var(--mono); font-size: 11.5px; color: var(--gold); font-weight: 500; }
+  .viz-meta { flex: 0 0 auto; font-family: var(--mono); font-size: 11.5px; color: var(--muted); text-align: right; line-height: 1.45; }
+  .viz-buckets { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); gap: 5px; align-items: start; }
+  .viz-bucket {
+    min-width: 0; min-height: 50px; padding: 5px 3px 6px; border-radius: 8px;
+    display: flex; flex-direction: column; gap: 4px;
+    border: 1px solid rgba(255, 255, 255, .06); background: rgba(255, 255, 255, .022);
+    transition: border-color .3s ease, background .3s ease;
+  }
+  .viz-bucket.is-empty { opacity: .5; }
+  .viz-bucket.hit { animation: viz-bucket-hit .55s ease; }
+  .viz-bucket-index { font-family: var(--mono); font-size: 11px; text-align: center; color: var(--faint); line-height: 1.1; }
+  .viz-chain { display: flex; flex-direction: column; gap: 4px; min-height: 2px; }
+  .viz-node {
+    min-width: 0; padding: 5px 3px; border-radius: 7px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; line-height: 1.2;
+    background: linear-gradient(180deg, #2b2442, #1a1628);
+    border: 1px solid rgba(233, 196, 106, .24);
+  }
+  .viz-key, .viz-val { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); }
+  .viz-key { font-size: 11.5px; font-weight: 700; color: #efe6d2; }
+  .viz-val { font-size: 11.5px; color: var(--gold-bright); }
+  .viz-val.v-treasure { color: var(--treasure); }
+  .viz-val.v-key { color: var(--key); }
+  .viz-val.v-trap { color: var(--trap); }
+  .viz-val.v-bool { color: #a7f3d0; }
+  .viz-val.v-number { color: #f8ecc9; }
+  .viz-node.enter { animation: viz-pop .34s cubic-bezier(.2, 1.2, .3, 1) both; border-color: rgba(52, 211, 153, .65); }
+  .viz-node.update { animation: viz-flash .7s ease; border-color: rgba(233, 196, 106, .8); }
+  .viz-node.move { animation: viz-move .55s ease; border-color: rgba(251, 191, 36, .7); }
+  .viz-node.leaving { animation: viz-out .58s ease forwards; border-color: rgba(248, 113, 113, .65); pointer-events: none; }
+  .viz-op {
+    margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(233, 196, 106, .17);
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.55; color: var(--muted);
+    overflow-wrap: anywhere; min-height: 34px;
+  }
+  .viz-op.op-insert { color: #a7f3d0; }
+  .viz-op.op-update { color: #fbe7b0; }
+  .viz-op.op-delete { color: #fecaca; }
+  .viz-op.op-rehash { color: #fed7aa; font-weight: 600; }
+  @keyframes viz-pop { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: scale(1); } }
+  @keyframes viz-flash {
+    0% { background: linear-gradient(180deg, #5a4318, #3a2c10); transform: scale(1); }
+    40% { background: linear-gradient(180deg, #7a5a1c, #4b3711); transform: scale(1.08); box-shadow: 0 0 14px rgba(233, 196, 106, .55); }
+    100% { transform: scale(1); }
+  }
+  @keyframes viz-move {
+    0% { opacity: .35; transform: translateY(-6px) scale(.9); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes viz-out {
+    0% { opacity: 1; transform: scale(1); }
+    35% { opacity: 1; transform: scale(1.08); background: linear-gradient(180deg, #5a1f24, #3a1216); }
+    100% { opacity: 0; transform: scale(.6) translateY(6px); }
+  }
+  @keyframes viz-bucket-hit {
+    0%, 100% { border-color: rgba(255, 255, 255, .06); }
+    35% { border-color: rgba(233, 196, 106, .8); background: rgba(233, 196, 106, .1); box-shadow: 0 0 12px rgba(233, 196, 106, .25); }
+  }
+
   /* ---------- 响应式 ---------- */
   @media (max-width: 980px) {
     .layout { grid-template-columns: minmax(0, 1fr); }
     .col-side { gap: 10px; }
-    .log-list { max-height: 150px; }
+    .viz-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .viz-node, .viz-bucket, .viz-card { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   }
   @media (max-width: 560px) {
     .page { padding: 10px 10px 16px; }
@@ -328,7 +382,6 @@
     .brand { gap: 8px; }
     .brand-mark { width: 36px; height: 36px; border-radius: 10px; font-size: 20px; }
     h1 { font-size: 20px; letter-spacing: .02em; }
-    .tagline { display: none; }
     .seed-chip { padding: 5px 9px; font-size: 11px; gap: 5px; }
     .board-panel { padding: 10px; border-radius: 14px; }
     .board-stage { padding: 6px; border-radius: 10px; }
@@ -345,17 +398,16 @@
     .action-row { gap: 6px; }
     .btn { padding: 8px 10px; font-size: 12px; border-radius: 9px; }
     .controls-hint { font-size: 10px; }
-    .hud-panel, .stats-panel, .log-panel { padding: 11px 12px; border-radius: 14px; }
+    .hud-panel, .stats-panel { padding: 11px 12px; border-radius: 14px; }
     .hud-top { gap: 6px 8px; }
     .hearts { font-size: 14px; }
     .stats-main { gap: 6px; }
     .stat { padding: 7px 7px; }
     .stat-value { font-size: 17px; }
     .stats-grid { gap: 4px; }
-    .mini span { font-size: 8px; }
+    .mini span { font-size: 10px; }
     .mini b { font-size: 12px; }
-    .stats-other { font-size: 10px; }
-    .log-list { max-height: 126px; }
+    .stats-other { font-size: 11px; }
   }
   @media (max-width: 370px) {
     .dpad { grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(2, 38px); gap: 4px; }
@@ -370,7 +422,6 @@
       <span class="brand-mark" aria-hidden="true">@</span>
       <div>
         <h1>地牢寻宝 <span class="dot">·</span> <span class="en">Hash Dungeon</span></h1>
-        <p class="tagline">手写 HashMap 驱动的浏览器地牢冒险</p>
       </div>
     </div>
     <div class="seed-chip" title="当前地牢种子"><span class="seed-label">种子</span><span id="seed-value">—</span></div>
@@ -428,6 +479,7 @@
           <div><span class="hud-label">步数</span><span id="steps-value" class="hud-num">0</span></div>
           <div><span class="hud-label">种子</span><span id="seed-inline" class="hud-num mono">20261217</span></div>
           <div><span class="hud-label">状态</span><span id="status-value" class="status-text">探索中</span></div>
+          <div><span class="hud-label">战绩</span><span id="record-value" class="hud-num mono">胜 0 · 负 0</span></div>
         </div>
       </section>
 
@@ -440,34 +492,51 @@
           <span class="badge">链地址法</span>
         </div>
         <div class="stats-main">
-          <div class="stat"><span class="stat-label">entries</span><span class="stat-value" id="st-entries">0</span></div>
-          <div class="stat"><span class="stat-label">buckets</span><span class="stat-value" id="st-buckets">0</span></div>
-          <div class="stat stat-load"><span class="stat-label">load <em>阈值 0.75</em></span><span class="stat-value" id="st-load">0.000</span></div>
+          <div class="stat"><span class="stat-label">元素数量</span><span class="stat-value" id="st-entries">0</span></div>
+          <div class="stat"><span class="stat-label">Bucket 数量</span><span class="stat-value" id="st-buckets">0</span></div>
+          <div class="stat stat-load"><span class="stat-label">Load Factor <em>阈值 0.75</em></span><span class="stat-value" id="st-load">0.000</span></div>
         </div>
-        <div class="load-bar" role="progressbar" aria-label="装载因子" aria-valuemin="0" aria-valuemax="0.75" aria-valuenow="0" id="load-bar">
+        <div class="load-bar" role="progressbar" aria-label="Load Factor" aria-valuemin="0" aria-valuemax="0.75" aria-valuenow="0" id="load-bar">
           <div class="load-fill" id="load-fill"></div>
           <div class="load-threshold" aria-hidden="true"></div>
         </div>
-        <p class="load-hint" id="load-hint">装载因子 0.000 / 0.75 · 超过 0.75 自动扩桶并 rehash</p>
+        <p class="load-hint" id="load-hint">当前 Load Factor 0.000 / 0.75 · 超过 0.75 自动扩 Bucket 并 rehash</p>
         <div class="stats-grid">
-          <div class="mini"><span>rehashes</span><b id="st-rehashes">0</b></div>
-          <div class="mini"><span>collisions</span><b id="st-collisions">0</b></div>
-          <div class="mini"><span>avgProbe</span><b id="st-avgprobe">0.00</b></div>
-          <div class="mini"><span>maxProbe</span><b id="st-maxprobe">0</b></div>
+          <div class="mini"><span>扩容次数</span><b id="st-rehashes">0</b></div>
+          <div class="mini"><span>冲突次数</span><b id="st-collisions">0</b></div>
+          <div class="mini"><span>平均探测</span><b id="st-avgprobe">0.00</b></div>
+          <div class="mini"><span>最大探测</span><b id="st-maxprobe">0</b></div>
         </div>
         <div class="stats-other">
-          <span>道具 <b id="st-items">entries 0 · buckets 0 · collisions 0</b></span>
-          <span>背包 <b id="st-inventory">entries 0 · buckets 0</b></span>
-          <span>标记 <b id="st-flags">entries 0 · buckets 0</b></span>
+          <span>道具 <b id="st-items">元素 0 · Bucket 0 · 冲突 0</b></span>
+          <span>背包 <b id="st-inventory">元素 0 · Bucket 0</b></span>
         </div>
       </section>
 
-      <section class="panel log-panel" aria-label="事件日志">
-        <div class="log-head"><h2>事件日志</h2><span id="log-count" class="log-count">最近 0 条</span></div>
-        <ol id="log-list" class="log-list" aria-live="polite"></ol>
-      </section>
     </aside>
   </main>
+
+  <section class="panel hash-viz-panel" aria-label="HashMap 动态可视化">
+    <div class="viz-grid">
+      <article class="viz-card" id="viz-card-items">
+        <div class="viz-card-head">
+          <h3>道具表 <code>items</code></h3>
+          <span class="viz-meta" id="viz-items-meta">—</span>
+        </div>
+        <div class="viz-buckets" id="viz-items-buckets"></div>
+        <div class="viz-op" id="viz-items-op">等待操作…</div>
+      </article>
+
+      <article class="viz-card" id="viz-card-inventory">
+        <div class="viz-card-head">
+          <h3>背包 <code>inventory</code></h3>
+          <span class="viz-meta" id="viz-inventory-meta">—</span>
+        </div>
+        <div class="viz-buckets" id="viz-inventory-buckets"></div>
+        <div class="viz-op" id="viz-inventory-op">等待操作…</div>
+      </article>
+    </div>
+  </section>
 </div>
 
 <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
@@ -494,7 +563,7 @@
  * 单文件游戏 + 界面逻辑：不使用模块语法，由 scripts/build.mjs 剥离类型后
  * 直接内联进 index.html 的普通 <script> 中，file:// 双击即可运行。
  * 规则与 CLI (src/main.ts) 一致：@玩家 #墙 .地板 E出口 T宝物 K钥匙 D锁门 ^陷阱。
- * 存储：cells / items / inventory / flags / MOVES / KEYMAP 全部是手写 HashMap
+ * 存储：cells / items / inventory / MOVES / KEYMAP 全部是手写 HashMap
  * （链地址法 + 素数桶数 + 装载因子 0.75 扩容 + 全量 rehash + 探测长度统计），
  * 游戏数据不使用任何 JS 内置字典容器，也不使用普通对象当字典。
  */
@@ -612,6 +681,10 @@ class HashMap       {
     }
     return out;
   }
+  hashOf(key   )         { return this.hashCode(key); }
+  snapshot()                       {
+    return this.buckets.map((chain) => chain.map((pair)         => [pair[0], pair[1]]));
+  }
   stats()            {
     return {
       entries: this.count,
@@ -623,6 +696,238 @@ class HashMap       {
       avgProbe: this.probeOps > 0 ? this.probeTotal / this.probeOps : 0,
     };
   }
+}
+
+/* --------------------- 游戏内哈希表动态可视化 --------------------- */
+
+                                         
+                                                         
+                  
+                     
+                  
+              
+                   
+                  
+                   
+                 
+                 
+               
+                     
+                     
+  
+                                                                                                             
+                    
+                      
+                                                                                            
+  
+
+let vizBucketsEls                                          = { items: null, inventory: null };
+let vizMetaEls                                          = { items: null, inventory: null };
+let vizOpEls                                          = { items: null, inventory: null };
+let vizCardEls                                          = { items: null, inventory: null };
+let vizLastOps                                 = {
+  items: { text: "等待操作（走到 T / K / ^ 上试试）", kind: "idle", rehashed: false },
+  inventory: { text: "等待操作（拾取道具或开门会修改这里）", kind: "idle", rehashed: false },
+};
+let vizPendingChanges              = [];
+
+function formatVizValue(raw         )         {
+  if (raw === "treasure") return "T";
+  if (raw === "key") return "K";
+  if (raw === "trap") return "^";
+  if (typeof raw === "boolean") return raw ? "true" : "false";
+  return String(raw);
+}
+
+function vizValueClass(raw         )         {
+  if (raw === "treasure") return "v-treasure";
+  if (raw === "key") return "v-key";
+  if (raw === "trap") return "v-trap";
+  if (typeof raw === "boolean") return "v-bool";
+  if (typeof raw === "number") return "v-number";
+  return "";
+}
+
+function vizTableSnapshot   (hm                    )              {
+  const buckets = hm.snapshot();
+  const entries                         = [];
+  for (let b = 0; b < buckets.length; b++) {
+    const chain = buckets[b];
+    for (let p = 0; p < chain.length; p++) {
+      const raw = chain[p][1];
+      entries.push({ key: chain[p][0], value: formatVizValue(raw), raw, bucket: b, pos: p });
+    }
+  }
+  return { bucketCount: buckets.length, entries };
+}
+
+function captureVizTables()                                          {
+  const game = currentGame;
+  if (!game) return null;
+  return {
+    items: vizTableSnapshot(game.items),
+    inventory: vizTableSnapshot(game.inventory),
+  };
+}
+
+function diffVizTable   (table             , hm                    , before             , after             )              {
+  const changes              = [];
+  const oldMap = new Map                                        ();
+  const newMap = new Map                                        ();
+  for (const e of before.entries) oldMap.set(e.key, e);
+  for (const e of after.entries) newMap.set(e.key, e);
+  const rehashed = before.bucketCount !== after.bucketCount;
+  const oldBuckets = before.bucketCount;
+  const newBuckets = after.bucketCount;
+
+  for (const [key, ne] of newMap) {
+    const oe = oldMap.get(key);
+    const hash = hm.hashOf(key);
+    if (!oe) {
+      changes.push({ table, kind: "insert", key, oldValue: "", oldRaw: undefined, newValue: ne.value, bucket: ne.bucket, probes: ne.pos + 1, hash, oldBuckets, newBuckets });
+    } else if (oe.value !== ne.value) {
+      changes.push({ table, kind: "update", key, oldValue: oe.value, oldRaw: oe.raw, newValue: ne.value, bucket: ne.bucket, probes: ne.pos + 1, hash, oldBuckets, newBuckets });
+    } else if (rehashed) {
+      changes.push({ table, kind: "move", key, oldValue: oe.value, oldRaw: oe.raw, newValue: ne.value, bucket: ne.bucket, probes: ne.pos + 1, hash, oldBuckets, newBuckets });
+    }
+  }
+  for (const [key, oe] of oldMap) {
+    if (!newMap.has(key)) {
+      changes.push({ table, kind: "delete", key, oldValue: oe.value, oldRaw: oe.raw, newValue: "", bucket: oe.bucket, probes: oe.pos + 1, hash: hm.hashOf(key), oldBuckets, newBuckets });
+    }
+  }
+  return changes;
+}
+
+function describeVizChange(c           )         {
+  const op = c.kind === "delete"
+    ? "delete"
+    : c.kind === "update"
+      ? "set"
+      : c.kind === "insert"
+        ? "set"
+        : "move";
+  const valuePart = c.kind === "delete"
+    ? ""
+    : c.kind === "update"
+      ? `, ${JSON.stringify(c.oldValue)} → ${JSON.stringify(c.newValue)}`
+      : `, ${JSON.stringify(c.newValue)}`;
+  const collision = c.probes > 1 ? " · 冲突" : "";
+  const where = c.kind === "delete"
+    ? `hash % ${c.oldBuckets} = ${c.bucket}`
+    : `hash % ${c.newBuckets} = ${c.bucket}`;
+  return `${op}(${JSON.stringify(c.key)}${valuePart}) · ${where} · 探测 ${c.probes} 次${collision}`;
+}
+
+function applyVizChanges(changes             )       {
+  for (const c of changes) {
+    const rehashed = c.oldBuckets !== c.newBuckets;
+    if (c.kind === "move") {
+      vizLastOps[c.table] = {
+        text: `rehash：桶数 ${c.oldBuckets} → ${c.newBuckets}，${JSON.stringify(c.key)} 重新计算 index 落到桶 #${c.bucket}`,
+        kind: "move",
+        rehashed,
+      };
+      continue;
+    }
+    const text = describeVizChange(c);
+    vizLastOps[c.table] = {
+      text: rehashed
+        ? `${text} · 触发扩容 ${c.oldBuckets} → ${c.newBuckets}，全量 rehash`
+        : text,
+      kind: c.kind,
+      rehashed,
+    };
+  }
+}
+
+function makeVizNode(key        , rawValue         , displayValue        , extraClass        )              {
+  const node = document.createElement("div");
+  node.className = "viz-node" + (extraClass ? " " + extraClass : "");
+  const k = document.createElement("span");
+  k.className = "viz-key";
+  k.textContent = key;
+  const v = document.createElement("span");
+  v.className = "viz-val " + vizValueClass(rawValue);
+  v.textContent = displayValue;
+  node.title = key + " = " + displayValue;
+  node.appendChild(k);
+  node.appendChild(v);
+  return node;
+}
+
+function renderVizTable   (
+  table             ,
+  hm                    ,
+  changes             ,
+  valueDisplay                    ,
+)       {
+  const bucketsEl = vizBucketsEls[table];
+  const metaEl = vizMetaEls[table];
+  const opEl = vizOpEls[table];
+  const cardEl = vizCardEls[table];
+  if (!bucketsEl) return;
+
+  const snap = vizTableSnapshot(hm);
+  const st = hm.stats();
+  if (metaEl) {
+    metaEl.textContent = `元素 ${st.entries} 个 · Bucket 数量 ${st.buckets} · Load Factor ${st.load.toFixed(3)}`;
+  }
+  const tableChanges = changes.filter((c) => c.table === table);
+  const rehashed = tableChanges.some((c) => c.oldBuckets !== c.newBuckets);
+  if (cardEl) cardEl.className = "viz-card" + (rehashed ? " rehashed" : "");
+
+  const buckets = hm.snapshot();
+  const changeByKey = new Map                   ();
+  for (const c of tableChanges) if (c.kind !== "delete") changeByKey.set(c.key, c);
+  const hitBuckets = new Set        ();
+  for (const c of tableChanges) hitBuckets.add(c.kind === "delete" ? c.bucket : c.bucket);
+
+  bucketsEl.textContent = "";
+  bucketsEl.style.setProperty("--cols", String(buckets.length));
+  for (let b = 0; b < buckets.length; b++) {
+    const col = document.createElement("div");
+    col.className = "viz-bucket" + (buckets[b].length === 0 ? " is-empty" : "") + (hitBuckets.has(b) ? " hit" : "");
+    const idx = document.createElement("span");
+    idx.className = "viz-bucket-index";
+    idx.textContent = String(b);
+    const chain = document.createElement("div");
+    chain.className = "viz-chain";
+    const bucket = buckets[b];
+    for (let p = 0; p < bucket.length; p++) {
+      const key = bucket[p][0];
+      const raw = bucket[p][1];
+      const c = changeByKey.get(key);
+      let extra = "";
+      if (c) extra = c.kind === "insert" ? "enter" : c.kind === "update" ? "update" : c.kind === "move" ? "move" : "";
+      chain.appendChild(makeVizNode(key, raw, valueDisplay(raw), extra));
+    }
+    // 被删除的节点在当前快照里已经不存在了，补一个离场幽灵做淡出动画
+    for (const c of tableChanges) {
+      if (c.kind === "delete" && c.bucket === b) {
+        const ghost = makeVizNode(c.key, c.oldRaw, c.oldValue, "leaving");
+        ghost.title = c.key + " = " + c.oldValue + "（已删除）";
+        chain.appendChild(ghost);
+        window.setTimeout(()       => { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 620);
+      }
+    }
+    col.appendChild(idx);
+    col.appendChild(chain);
+    bucketsEl.appendChild(col);
+  }
+
+  if (opEl) {
+    const op = vizLastOps[table];
+    opEl.textContent = op.text;
+    opEl.className = "viz-op op-" + op.kind + (op.rehashed ? " op-rehash" : "");
+  }
+}
+
+function renderHashViz(changes             )       {
+  const game = currentGame;
+  if (!game) return;
+  renderVizTable      ("items", game.items, changes, (raw) => formatVizValue(raw));
+  renderVizTable        ("inventory", game.inventory, changes, (raw) => String(raw));
 }
 
 function makeRng(seed        )               { // mulberry32
@@ -794,7 +1099,8 @@ function dirLabel(dir        )         {
 
 class Game {
   inventory = new HashMap                (5);
-  flags = new HashMap                 (5);
+  won = false;
+  lost = false;
   hp = PLAYER_HP;
   steps = 0;
   seed        ;
@@ -809,17 +1115,17 @@ class Game {
     this.items = d.items;
     this.px = d.sx;
     this.py = d.sy;
-    this.inventory.set("keys", 0);
-    this.inventory.set("treasures", 0);
   }
-  over()          { return this.flags.has("won") || this.flags.has("lost"); }
+  over()          { return this.won || this.lost; }
   result()         {
-    if (this.flags.has("won")) return `胜利! 带着 ${this.inventory.get("treasures")} 件宝物逃出地牢`;
-    return this.flags.has("lost") ? "失败! 你倒在了陷阱中" : "未结束";
+    if (this.won) return `胜利! 带着 ${this.inventory.get("treasures")} 件宝物逃出地牢`;
+    return this.lost ? "失败! 你倒在了陷阱中" : "未结束";
   }
+  /** 背包从空表起步：第一次拾取才插入键；数量归零时删除该键 */
           add(key        , delta        )         {
     const next = (this.inventory.get(key) ?? 0) + delta;
-    this.inventory.set(key, next);
+    if (next <= 0) this.inventory.delete(key);
+    else this.inventory.set(key, next);
     return next;
   }
   step(dir        )             {
@@ -843,7 +1149,7 @@ class Game {
         return { moved: false, events, damaged: false };
       }
       cell.door = false;
-      this.inventory.set("keys", keys - 1);
+      this.add("keys", -1);
       events.push({ text: "用掉 1 把钥匙打开了锁门", kind: "door" });
     }
     this.px = nx;
@@ -864,14 +1170,14 @@ class Game {
       }
     }
     if (this.hp === 0) {
-      this.flags.set("lost", true);
+      this.lost = true;
       events.push({ text: "你倒在了陷阱里…… 游戏失败", kind: "lose" });
       return { moved: true, events, damaged };
     }
     if (cell.exit) {
       const treasures = this.inventory.get("treasures") ?? 0;
       if (treasures >= 1) {
-        this.flags.set("won", true);
+        this.won = true;
         events.push({ text: `带着 ${treasures} 件宝物抵达出口，寻宝成功!`, kind: "win" });
       } else {
         events.push({ text: "已到出口，但至少要带 1 件宝物才能离开", kind: "info" });
@@ -933,9 +1239,6 @@ let stAvgProbeEl                     = null;
 let stMaxProbeEl                     = null;
 let stItemsEl                     = null;
 let stInventoryEl                     = null;
-let stFlagsEl                     = null;
-let logListEl                     = null;
-let logCountEl                     = null;
 let btnDemoEl                           = null;
 let cellEls                = [];
 let heartEls                = [];
@@ -947,6 +1250,38 @@ function randomSeed(avoid        )         {
   if (s === avoid) s = avoid + 1;
   return s;
 }
+
+const RECORD_KEY = "hash-dungeon-record-v1";
+let totalWins = 0;
+let totalLosses = 0;
+let recordValueEl                     = null;
+let currentGameRecorded = false;
+
+function loadRecord()       {
+  try {
+    const raw = localStorage.getItem(RECORD_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw)                                        ;
+      totalWins = typeof parsed.wins === "number" && parsed.wins >= 0 ? Math.floor(parsed.wins) : 0;
+      totalLosses = typeof parsed.losses === "number" && parsed.losses >= 0 ? Math.floor(parsed.losses) : 0;
+    }
+  } catch {
+    // file:// 下某些浏览器可能禁用 localStorage，降级为仅本次会话有效
+  }
+}
+
+function saveRecord()       {
+  try {
+    localStorage.setItem(RECORD_KEY, JSON.stringify({ wins: totalWins, losses: totalLosses }));
+  } catch {
+    // 忽略禁用存储导致的写入失败
+  }
+}
+
+function updateRecordDisplay()       {
+  if (recordValueEl) recordValueEl.textContent = "胜 " + totalWins + " · 负 " + totalLosses;
+}
+loadRecord();
 
 function updateSeedDisplay(game      )       {
   if (seedValueEl) seedValueEl.textContent = String(game.seed);
@@ -976,7 +1311,7 @@ function updateHud(game      )       {
   if (treasuresValueEl) treasuresValueEl.textContent = (game.inventory.get("treasures") ?? 0) + "/" + TREASURE_COUNT;
   if (stepsValueEl) stepsValueEl.textContent = String(game.steps);
   updateSeedDisplay(game);
-  const won = game.flags.has("won"), lost = game.flags.has("lost");
+  const won = game.won, lost = game.lost;
   if (statusValueEl) {
     statusValueEl.textContent = won ? "寻宝成功" : lost ? "倒下了" : "探索中";
     statusValueEl.className = "status-text" + (won ? " won" : lost ? " lost" : "");
@@ -984,7 +1319,7 @@ function updateHud(game      )       {
 }
 
 function updateStats(game      )       {
-  const m = game.cells.stats(), it = game.items.stats(), inv = game.inventory.stats(), fl = game.flags.stats();
+  const m = game.cells.stats(), it = game.items.stats(), inv = game.inventory.stats();
   if (stEntriesEl) stEntriesEl.textContent = String(m.entries);
   if (stBucketsEl) stBucketsEl.textContent = String(m.buckets);
   if (stLoadEl) stLoadEl.textContent = m.load.toFixed(3);
@@ -995,19 +1330,18 @@ function updateStats(game      )       {
   }
   if (loadBarEl) {
     loadBarEl.setAttribute("aria-valuenow", m.load.toFixed(3));
-    loadBarEl.setAttribute("aria-valuetext", "装载因子 " + m.load.toFixed(3) + " / 0.75");
+    loadBarEl.setAttribute("aria-valuetext", "Load Factor " + m.load.toFixed(3) + " / 0.75");
   }
   if (loadHintEl) {
     const pct = Math.round(ratio * 100);
-    loadHintEl.textContent = "装载因子 " + m.load.toFixed(3) + " / 0.75（" + pct + "%）· 超过 0.75 自动扩桶并 rehash";
+    loadHintEl.textContent = "当前 Load Factor " + m.load.toFixed(3) + " / 0.75（" + pct + "%）· 超过 0.75 自动扩 Bucket 并 rehash";
   }
   if (stRehashesEl) stRehashesEl.textContent = String(m.rehashes);
   if (stCollisionsEl) stCollisionsEl.textContent = String(m.collisions);
   if (stAvgProbeEl) stAvgProbeEl.textContent = m.avgProbe.toFixed(2);
   if (stMaxProbeEl) stMaxProbeEl.textContent = String(m.maxProbe);
-  if (stItemsEl) stItemsEl.textContent = "entries " + it.entries + " · buckets " + it.buckets + " · collisions " + it.collisions;
-  if (stInventoryEl) stInventoryEl.textContent = "entries " + inv.entries + " · buckets " + inv.buckets;
-  if (stFlagsEl) stFlagsEl.textContent = "entries " + fl.entries + " · buckets " + fl.buckets;
+  if (stItemsEl) stItemsEl.textContent = "元素 " + it.entries + " · Bucket " + it.buckets + " · 冲突 " + it.collisions;
+  if (stInventoryEl) stInventoryEl.textContent = "元素 " + inv.entries + " · Bucket " + inv.buckets;
 }
 
 function renderAll()       {
@@ -1016,36 +1350,13 @@ function renderAll()       {
   updateBoard(game);
   updateHud(game);
   updateStats(game);
+  renderHashViz(vizPendingChanges);
+  vizPendingChanges = [];
 }
 
 function addLog(events             , turn        )       {
   for (const ev of events) logEntries.unshift({ turn, text: ev.text, kind: ev.kind });
   if (logEntries.length > MAX_LOG) logEntries.length = MAX_LOG;
-  renderLog();
-}
-
-function renderLog()       {
-  if (!logListEl) return;
-  logListEl.textContent = "";
-  const frag = document.createDocumentFragment();
-  for (const entry of logEntries) {
-    const li = document.createElement("li");
-    li.className = "log-entry log-" + entry.kind;
-    const turn = document.createElement("span");
-    turn.className = "log-turn";
-    turn.textContent = entry.turn > 0 ? "#" + entry.turn : "开场";
-    const dot = document.createElement("span");
-    dot.className = "log-dot";
-    const text = document.createElement("span");
-    text.className = "log-text";
-    text.textContent = entry.text;
-    li.appendChild(turn);
-    li.appendChild(dot);
-    li.appendChild(text);
-    frag.appendChild(li);
-  }
-  logListEl.appendChild(frag);
-  if (logCountEl) logCountEl.textContent = "最近 " + logEntries.length + " 条";
 }
 
 const INTRO_EVENTS              = [
@@ -1059,7 +1370,7 @@ function hideOverlay()       {
 }
 
 function showOverlay(game      )       {
-  const won = game.flags.has("won");
+  const won = game.won;
   const treasures = game.inventory.get("treasures") ?? 0;
   if (overlayEmblemEl) overlayEmblemEl.textContent = won ? "✦" : "✖";
   if (overlayTitleEl) overlayTitleEl.textContent = won ? "寻宝成功！" : "倒在了陷阱中";
@@ -1102,7 +1413,13 @@ function stopDemo()       {
 function setGame(game      )       {
   stopDemo();
   currentGame = game;
+  currentGameRecorded = false;
   logEntries = [];
+  vizPendingChanges = [];
+  vizLastOps = {
+    items: { text: "等待操作（走到 T / K / ^ 上试试）", kind: "idle", rehashed: false },
+    inventory: { text: "等待操作（拾取道具或开门会修改这里）", kind: "idle", rehashed: false },
+  };
   hideOverlay();
   if (boardStageEl) boardStageEl.classList.remove("hurt");
   renderAll();
@@ -1113,11 +1430,31 @@ function doMove(dir        )       {
   const game = currentGame;
   if (!game) return;
   if (game.over()) return;
+  const before = captureVizTables();
   const res = game.step(dir);
+  if (res.moved && before) {
+    const after                                   = {
+      items: vizTableSnapshot(game.items),
+      inventory: vizTableSnapshot(game.inventory),
+    };
+    const changes = [
+      ...diffVizTable("items", game.items, before.items, after.items),
+      ...diffVizTable("inventory", game.inventory, before.inventory, after.inventory),
+    ];
+    applyVizChanges(changes);
+    vizPendingChanges = changes;
+  }
   if (res.damaged) flashHurt();
   renderAll();
   if (res.events.length > 0) addLog(res.events, game.steps);
   if (game.over()) {
+    if (!currentGameRecorded) {
+      currentGameRecorded = true;
+      if (game.won) totalWins++;
+      else totalLosses++;
+      saveRecord();
+      updateRecordDisplay();
+    }
     stopDemo();
     showOverlay(game);
   }
@@ -1183,6 +1520,8 @@ function boot()       {
   treasuresValueEl = byId("treasures-value");
   stepsValueEl = byId("steps-value");
   statusValueEl = byId("status-value");
+  recordValueEl = byId("record-value");
+  updateRecordDisplay();
   stEntriesEl = byId("st-entries");
   stBucketsEl = byId("st-buckets");
   stLoadEl = byId("st-load");
@@ -1195,9 +1534,13 @@ function boot()       {
   stMaxProbeEl = byId("st-maxprobe");
   stItemsEl = byId("st-items");
   stInventoryEl = byId("st-inventory");
-  stFlagsEl = byId("st-flags");
-  logListEl = byId("log-list");
-  logCountEl = byId("log-count");
+  const vizTables                = ["items", "inventory"];
+  for (const t of vizTables) {
+    vizBucketsEls[t] = byId("viz-" + t + "-buckets");
+    vizMetaEls[t] = byId("viz-" + t + "-meta");
+    vizOpEls[t] = byId("viz-" + t + "-op");
+    vizCardEls[t] = byId("viz-card-" + t);
+  }
   btnDemoEl = byId("btn-demo")                     ;
 
   cellEls = [];

@@ -3,7 +3,7 @@
  * 单文件游戏 + 界面逻辑：不使用模块语法，由 scripts/build.mjs 剥离类型后
  * 直接内联进 index.html 的普通 <script> 中，file:// 双击即可运行。
  * 规则与 CLI (src/main.ts) 一致：@玩家 #墙 .地板 E出口 T宝物 K钥匙 D锁门 ^陷阱。
- * 存储：cells / items / inventory / flags / MOVES / KEYMAP 全部是手写 HashMap
+ * 存储：cells / items / inventory / MOVES / KEYMAP 全部是手写 HashMap
  * （链地址法 + 素数桶数 + 装载因子 0.75 扩容 + 全量 rehash + 探测长度统计），
  * 游戏数据不使用任何 JS 内置字典容器，也不使用普通对象当字典。
  */
@@ -121,6 +121,10 @@ class HashMap<K, V> {
     }
     return out;
   }
+  hashOf(key: K): number { return this.hashCode(key); }
+  snapshot(): Array<Array<[K, V]>> {
+    return this.buckets.map((chain) => chain.map((pair): [K, V] => [pair[0], pair[1]]));
+  }
   stats(): HashStats {
     return {
       entries: this.count,
@@ -132,6 +136,238 @@ class HashMap<K, V> {
       avgProbe: this.probeOps > 0 ? this.probeTotal / this.probeOps : 0,
     };
   }
+}
+
+/* --------------------- 游戏内哈希表动态可视化 --------------------- */
+
+type VizTableKey = "items" | "inventory";
+type VizOpKind = "insert" | "update" | "delete" | "move";
+type VizChange = {
+  table: VizTableKey;
+  kind: VizOpKind;
+  key: string;
+  oldValue: string;
+  oldRaw: unknown;
+  newValue: string;
+  bucket: number;
+  probes: number;
+  hash: number;
+  oldBuckets: number;
+  newBuckets: number;
+};
+type VizLastOp = { text: string; kind: "idle" | "insert" | "update" | "delete" | "move"; rehashed: boolean };
+type VizSnapshot = {
+  bucketCount: number;
+  entries: Array<{ key: string; value: string; raw: unknown; bucket: number; pos: number }>;
+};
+
+let vizBucketsEls: Record<VizTableKey, HTMLElement | null> = { items: null, inventory: null };
+let vizMetaEls: Record<VizTableKey, HTMLElement | null> = { items: null, inventory: null };
+let vizOpEls: Record<VizTableKey, HTMLElement | null> = { items: null, inventory: null };
+let vizCardEls: Record<VizTableKey, HTMLElement | null> = { items: null, inventory: null };
+let vizLastOps: Record<VizTableKey, VizLastOp> = {
+  items: { text: "等待操作（走到 T / K / ^ 上试试）", kind: "idle", rehashed: false },
+  inventory: { text: "等待操作（拾取道具或开门会修改这里）", kind: "idle", rehashed: false },
+};
+let vizPendingChanges: VizChange[] = [];
+
+function formatVizValue(raw: unknown): string {
+  if (raw === "treasure") return "T";
+  if (raw === "key") return "K";
+  if (raw === "trap") return "^";
+  if (typeof raw === "boolean") return raw ? "true" : "false";
+  return String(raw);
+}
+
+function vizValueClass(raw: unknown): string {
+  if (raw === "treasure") return "v-treasure";
+  if (raw === "key") return "v-key";
+  if (raw === "trap") return "v-trap";
+  if (typeof raw === "boolean") return "v-bool";
+  if (typeof raw === "number") return "v-number";
+  return "";
+}
+
+function vizTableSnapshot<V>(hm: HashMap<string, V>): VizSnapshot {
+  const buckets = hm.snapshot();
+  const entries: VizSnapshot["entries"] = [];
+  for (let b = 0; b < buckets.length; b++) {
+    const chain = buckets[b];
+    for (let p = 0; p < chain.length; p++) {
+      const raw = chain[p][1];
+      entries.push({ key: chain[p][0], value: formatVizValue(raw), raw, bucket: b, pos: p });
+    }
+  }
+  return { bucketCount: buckets.length, entries };
+}
+
+function captureVizTables(): Record<VizTableKey, VizSnapshot> | null {
+  const game = currentGame;
+  if (!game) return null;
+  return {
+    items: vizTableSnapshot(game.items),
+    inventory: vizTableSnapshot(game.inventory),
+  };
+}
+
+function diffVizTable<V>(table: VizTableKey, hm: HashMap<string, V>, before: VizSnapshot, after: VizSnapshot): VizChange[] {
+  const changes: VizChange[] = [];
+  const oldMap = new Map<string, VizSnapshot["entries"][number]>();
+  const newMap = new Map<string, VizSnapshot["entries"][number]>();
+  for (const e of before.entries) oldMap.set(e.key, e);
+  for (const e of after.entries) newMap.set(e.key, e);
+  const rehashed = before.bucketCount !== after.bucketCount;
+  const oldBuckets = before.bucketCount;
+  const newBuckets = after.bucketCount;
+
+  for (const [key, ne] of newMap) {
+    const oe = oldMap.get(key);
+    const hash = hm.hashOf(key);
+    if (!oe) {
+      changes.push({ table, kind: "insert", key, oldValue: "", oldRaw: undefined, newValue: ne.value, bucket: ne.bucket, probes: ne.pos + 1, hash, oldBuckets, newBuckets });
+    } else if (oe.value !== ne.value) {
+      changes.push({ table, kind: "update", key, oldValue: oe.value, oldRaw: oe.raw, newValue: ne.value, bucket: ne.bucket, probes: ne.pos + 1, hash, oldBuckets, newBuckets });
+    } else if (rehashed) {
+      changes.push({ table, kind: "move", key, oldValue: oe.value, oldRaw: oe.raw, newValue: ne.value, bucket: ne.bucket, probes: ne.pos + 1, hash, oldBuckets, newBuckets });
+    }
+  }
+  for (const [key, oe] of oldMap) {
+    if (!newMap.has(key)) {
+      changes.push({ table, kind: "delete", key, oldValue: oe.value, oldRaw: oe.raw, newValue: "", bucket: oe.bucket, probes: oe.pos + 1, hash: hm.hashOf(key), oldBuckets, newBuckets });
+    }
+  }
+  return changes;
+}
+
+function describeVizChange(c: VizChange): string {
+  const op = c.kind === "delete"
+    ? "delete"
+    : c.kind === "update"
+      ? "set"
+      : c.kind === "insert"
+        ? "set"
+        : "move";
+  const valuePart = c.kind === "delete"
+    ? ""
+    : c.kind === "update"
+      ? `, ${JSON.stringify(c.oldValue)} → ${JSON.stringify(c.newValue)}`
+      : `, ${JSON.stringify(c.newValue)}`;
+  const collision = c.probes > 1 ? " · 冲突" : "";
+  const where = c.kind === "delete"
+    ? `hash % ${c.oldBuckets} = ${c.bucket}`
+    : `hash % ${c.newBuckets} = ${c.bucket}`;
+  return `${op}(${JSON.stringify(c.key)}${valuePart}) · ${where} · 探测 ${c.probes} 次${collision}`;
+}
+
+function applyVizChanges(changes: VizChange[]): void {
+  for (const c of changes) {
+    const rehashed = c.oldBuckets !== c.newBuckets;
+    if (c.kind === "move") {
+      vizLastOps[c.table] = {
+        text: `rehash：桶数 ${c.oldBuckets} → ${c.newBuckets}，${JSON.stringify(c.key)} 重新计算 index 落到桶 #${c.bucket}`,
+        kind: "move",
+        rehashed,
+      };
+      continue;
+    }
+    const text = describeVizChange(c);
+    vizLastOps[c.table] = {
+      text: rehashed
+        ? `${text} · 触发扩容 ${c.oldBuckets} → ${c.newBuckets}，全量 rehash`
+        : text,
+      kind: c.kind,
+      rehashed,
+    };
+  }
+}
+
+function makeVizNode(key: string, rawValue: unknown, displayValue: string, extraClass: string): HTMLElement {
+  const node = document.createElement("div");
+  node.className = "viz-node" + (extraClass ? " " + extraClass : "");
+  const k = document.createElement("span");
+  k.className = "viz-key";
+  k.textContent = key;
+  const v = document.createElement("span");
+  v.className = "viz-val " + vizValueClass(rawValue);
+  v.textContent = displayValue;
+  node.title = key + " = " + displayValue;
+  node.appendChild(k);
+  node.appendChild(v);
+  return node;
+}
+
+function renderVizTable<V>(
+  table: VizTableKey,
+  hm: HashMap<string, V>,
+  changes: VizChange[],
+  valueDisplay: (raw: V) => string,
+): void {
+  const bucketsEl = vizBucketsEls[table];
+  const metaEl = vizMetaEls[table];
+  const opEl = vizOpEls[table];
+  const cardEl = vizCardEls[table];
+  if (!bucketsEl) return;
+
+  const snap = vizTableSnapshot(hm);
+  const st = hm.stats();
+  if (metaEl) {
+    metaEl.textContent = `元素 ${st.entries} 个 · Bucket 数量 ${st.buckets} · Load Factor ${st.load.toFixed(3)}`;
+  }
+  const tableChanges = changes.filter((c) => c.table === table);
+  const rehashed = tableChanges.some((c) => c.oldBuckets !== c.newBuckets);
+  if (cardEl) cardEl.className = "viz-card" + (rehashed ? " rehashed" : "");
+
+  const buckets = hm.snapshot();
+  const changeByKey = new Map<string, VizChange>();
+  for (const c of tableChanges) if (c.kind !== "delete") changeByKey.set(c.key, c);
+  const hitBuckets = new Set<number>();
+  for (const c of tableChanges) hitBuckets.add(c.kind === "delete" ? c.bucket : c.bucket);
+
+  bucketsEl.textContent = "";
+  bucketsEl.style.setProperty("--cols", String(buckets.length));
+  for (let b = 0; b < buckets.length; b++) {
+    const col = document.createElement("div");
+    col.className = "viz-bucket" + (buckets[b].length === 0 ? " is-empty" : "") + (hitBuckets.has(b) ? " hit" : "");
+    const idx = document.createElement("span");
+    idx.className = "viz-bucket-index";
+    idx.textContent = String(b);
+    const chain = document.createElement("div");
+    chain.className = "viz-chain";
+    const bucket = buckets[b];
+    for (let p = 0; p < bucket.length; p++) {
+      const key = bucket[p][0];
+      const raw = bucket[p][1];
+      const c = changeByKey.get(key);
+      let extra = "";
+      if (c) extra = c.kind === "insert" ? "enter" : c.kind === "update" ? "update" : c.kind === "move" ? "move" : "";
+      chain.appendChild(makeVizNode(key, raw, valueDisplay(raw), extra));
+    }
+    // 被删除的节点在当前快照里已经不存在了，补一个离场幽灵做淡出动画
+    for (const c of tableChanges) {
+      if (c.kind === "delete" && c.bucket === b) {
+        const ghost = makeVizNode(c.key, c.oldRaw, c.oldValue, "leaving");
+        ghost.title = c.key + " = " + c.oldValue + "（已删除）";
+        chain.appendChild(ghost);
+        window.setTimeout((): void => { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 620);
+      }
+    }
+    col.appendChild(idx);
+    col.appendChild(chain);
+    bucketsEl.appendChild(col);
+  }
+
+  if (opEl) {
+    const op = vizLastOps[table];
+    opEl.textContent = op.text;
+    opEl.className = "viz-op op-" + op.kind + (op.rehashed ? " op-rehash" : "");
+  }
+}
+
+function renderHashViz(changes: VizChange[]): void {
+  const game = currentGame;
+  if (!game) return;
+  renderVizTable<Item>("items", game.items, changes, (raw) => formatVizValue(raw));
+  renderVizTable<number>("inventory", game.inventory, changes, (raw) => String(raw));
 }
 
 function makeRng(seed: number): () => number { // mulberry32
@@ -303,7 +539,8 @@ function dirLabel(dir: string): string {
 
 class Game {
   inventory = new HashMap<string, number>(5);
-  flags = new HashMap<string, boolean>(5);
+  won = false;
+  lost = false;
   hp = PLAYER_HP;
   steps = 0;
   seed: number;
@@ -318,17 +555,17 @@ class Game {
     this.items = d.items;
     this.px = d.sx;
     this.py = d.sy;
-    this.inventory.set("keys", 0);
-    this.inventory.set("treasures", 0);
   }
-  over(): boolean { return this.flags.has("won") || this.flags.has("lost"); }
+  over(): boolean { return this.won || this.lost; }
   result(): string {
-    if (this.flags.has("won")) return `胜利! 带着 ${this.inventory.get("treasures")} 件宝物逃出地牢`;
-    return this.flags.has("lost") ? "失败! 你倒在了陷阱中" : "未结束";
+    if (this.won) return `胜利! 带着 ${this.inventory.get("treasures")} 件宝物逃出地牢`;
+    return this.lost ? "失败! 你倒在了陷阱中" : "未结束";
   }
+  /** 背包从空表起步：第一次拾取才插入键；数量归零时删除该键 */
   private add(key: string, delta: number): number {
     const next = (this.inventory.get(key) ?? 0) + delta;
-    this.inventory.set(key, next);
+    if (next <= 0) this.inventory.delete(key);
+    else this.inventory.set(key, next);
     return next;
   }
   step(dir: string): StepResult {
@@ -352,7 +589,7 @@ class Game {
         return { moved: false, events, damaged: false };
       }
       cell.door = false;
-      this.inventory.set("keys", keys - 1);
+      this.add("keys", -1);
       events.push({ text: "用掉 1 把钥匙打开了锁门", kind: "door" });
     }
     this.px = nx;
@@ -373,14 +610,14 @@ class Game {
       }
     }
     if (this.hp === 0) {
-      this.flags.set("lost", true);
+      this.lost = true;
       events.push({ text: "你倒在了陷阱里…… 游戏失败", kind: "lose" });
       return { moved: true, events, damaged };
     }
     if (cell.exit) {
       const treasures = this.inventory.get("treasures") ?? 0;
       if (treasures >= 1) {
-        this.flags.set("won", true);
+        this.won = true;
         events.push({ text: `带着 ${treasures} 件宝物抵达出口，寻宝成功!`, kind: "win" });
       } else {
         events.push({ text: "已到出口，但至少要带 1 件宝物才能离开", kind: "info" });
@@ -442,9 +679,6 @@ let stAvgProbeEl: HTMLElement | null = null;
 let stMaxProbeEl: HTMLElement | null = null;
 let stItemsEl: HTMLElement | null = null;
 let stInventoryEl: HTMLElement | null = null;
-let stFlagsEl: HTMLElement | null = null;
-let logListEl: HTMLElement | null = null;
-let logCountEl: HTMLElement | null = null;
 let btnDemoEl: HTMLButtonElement | null = null;
 let cellEls: HTMLElement[] = [];
 let heartEls: HTMLElement[] = [];
@@ -456,6 +690,38 @@ function randomSeed(avoid: number): number {
   if (s === avoid) s = avoid + 1;
   return s;
 }
+
+const RECORD_KEY = "hash-dungeon-record-v1";
+let totalWins = 0;
+let totalLosses = 0;
+let recordValueEl: HTMLElement | null = null;
+let currentGameRecorded = false;
+
+function loadRecord(): void {
+  try {
+    const raw = localStorage.getItem(RECORD_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { wins?: unknown; losses?: unknown };
+      totalWins = typeof parsed.wins === "number" && parsed.wins >= 0 ? Math.floor(parsed.wins) : 0;
+      totalLosses = typeof parsed.losses === "number" && parsed.losses >= 0 ? Math.floor(parsed.losses) : 0;
+    }
+  } catch {
+    // file:// 下某些浏览器可能禁用 localStorage，降级为仅本次会话有效
+  }
+}
+
+function saveRecord(): void {
+  try {
+    localStorage.setItem(RECORD_KEY, JSON.stringify({ wins: totalWins, losses: totalLosses }));
+  } catch {
+    // 忽略禁用存储导致的写入失败
+  }
+}
+
+function updateRecordDisplay(): void {
+  if (recordValueEl) recordValueEl.textContent = "胜 " + totalWins + " · 负 " + totalLosses;
+}
+loadRecord();
 
 function updateSeedDisplay(game: Game): void {
   if (seedValueEl) seedValueEl.textContent = String(game.seed);
@@ -485,7 +751,7 @@ function updateHud(game: Game): void {
   if (treasuresValueEl) treasuresValueEl.textContent = (game.inventory.get("treasures") ?? 0) + "/" + TREASURE_COUNT;
   if (stepsValueEl) stepsValueEl.textContent = String(game.steps);
   updateSeedDisplay(game);
-  const won = game.flags.has("won"), lost = game.flags.has("lost");
+  const won = game.won, lost = game.lost;
   if (statusValueEl) {
     statusValueEl.textContent = won ? "寻宝成功" : lost ? "倒下了" : "探索中";
     statusValueEl.className = "status-text" + (won ? " won" : lost ? " lost" : "");
@@ -493,7 +759,7 @@ function updateHud(game: Game): void {
 }
 
 function updateStats(game: Game): void {
-  const m = game.cells.stats(), it = game.items.stats(), inv = game.inventory.stats(), fl = game.flags.stats();
+  const m = game.cells.stats(), it = game.items.stats(), inv = game.inventory.stats();
   if (stEntriesEl) stEntriesEl.textContent = String(m.entries);
   if (stBucketsEl) stBucketsEl.textContent = String(m.buckets);
   if (stLoadEl) stLoadEl.textContent = m.load.toFixed(3);
@@ -504,19 +770,18 @@ function updateStats(game: Game): void {
   }
   if (loadBarEl) {
     loadBarEl.setAttribute("aria-valuenow", m.load.toFixed(3));
-    loadBarEl.setAttribute("aria-valuetext", "装载因子 " + m.load.toFixed(3) + " / 0.75");
+    loadBarEl.setAttribute("aria-valuetext", "Load Factor " + m.load.toFixed(3) + " / 0.75");
   }
   if (loadHintEl) {
     const pct = Math.round(ratio * 100);
-    loadHintEl.textContent = "装载因子 " + m.load.toFixed(3) + " / 0.75（" + pct + "%）· 超过 0.75 自动扩桶并 rehash";
+    loadHintEl.textContent = "当前 Load Factor " + m.load.toFixed(3) + " / 0.75（" + pct + "%）· 超过 0.75 自动扩 Bucket 并 rehash";
   }
   if (stRehashesEl) stRehashesEl.textContent = String(m.rehashes);
   if (stCollisionsEl) stCollisionsEl.textContent = String(m.collisions);
   if (stAvgProbeEl) stAvgProbeEl.textContent = m.avgProbe.toFixed(2);
   if (stMaxProbeEl) stMaxProbeEl.textContent = String(m.maxProbe);
-  if (stItemsEl) stItemsEl.textContent = "entries " + it.entries + " · buckets " + it.buckets + " · collisions " + it.collisions;
-  if (stInventoryEl) stInventoryEl.textContent = "entries " + inv.entries + " · buckets " + inv.buckets;
-  if (stFlagsEl) stFlagsEl.textContent = "entries " + fl.entries + " · buckets " + fl.buckets;
+  if (stItemsEl) stItemsEl.textContent = "元素 " + it.entries + " · Bucket " + it.buckets + " · 冲突 " + it.collisions;
+  if (stInventoryEl) stInventoryEl.textContent = "元素 " + inv.entries + " · Bucket " + inv.buckets;
 }
 
 function renderAll(): void {
@@ -525,36 +790,13 @@ function renderAll(): void {
   updateBoard(game);
   updateHud(game);
   updateStats(game);
+  renderHashViz(vizPendingChanges);
+  vizPendingChanges = [];
 }
 
 function addLog(events: GameEvent[], turn: number): void {
   for (const ev of events) logEntries.unshift({ turn, text: ev.text, kind: ev.kind });
   if (logEntries.length > MAX_LOG) logEntries.length = MAX_LOG;
-  renderLog();
-}
-
-function renderLog(): void {
-  if (!logListEl) return;
-  logListEl.textContent = "";
-  const frag = document.createDocumentFragment();
-  for (const entry of logEntries) {
-    const li = document.createElement("li");
-    li.className = "log-entry log-" + entry.kind;
-    const turn = document.createElement("span");
-    turn.className = "log-turn";
-    turn.textContent = entry.turn > 0 ? "#" + entry.turn : "开场";
-    const dot = document.createElement("span");
-    dot.className = "log-dot";
-    const text = document.createElement("span");
-    text.className = "log-text";
-    text.textContent = entry.text;
-    li.appendChild(turn);
-    li.appendChild(dot);
-    li.appendChild(text);
-    frag.appendChild(li);
-  }
-  logListEl.appendChild(frag);
-  if (logCountEl) logCountEl.textContent = "最近 " + logEntries.length + " 条";
 }
 
 const INTRO_EVENTS: GameEvent[] = [
@@ -568,7 +810,7 @@ function hideOverlay(): void {
 }
 
 function showOverlay(game: Game): void {
-  const won = game.flags.has("won");
+  const won = game.won;
   const treasures = game.inventory.get("treasures") ?? 0;
   if (overlayEmblemEl) overlayEmblemEl.textContent = won ? "✦" : "✖";
   if (overlayTitleEl) overlayTitleEl.textContent = won ? "寻宝成功！" : "倒在了陷阱中";
@@ -611,7 +853,13 @@ function stopDemo(): void {
 function setGame(game: Game): void {
   stopDemo();
   currentGame = game;
+  currentGameRecorded = false;
   logEntries = [];
+  vizPendingChanges = [];
+  vizLastOps = {
+    items: { text: "等待操作（走到 T / K / ^ 上试试）", kind: "idle", rehashed: false },
+    inventory: { text: "等待操作（拾取道具或开门会修改这里）", kind: "idle", rehashed: false },
+  };
   hideOverlay();
   if (boardStageEl) boardStageEl.classList.remove("hurt");
   renderAll();
@@ -622,11 +870,31 @@ function doMove(dir: string): void {
   const game = currentGame;
   if (!game) return;
   if (game.over()) return;
+  const before = captureVizTables();
   const res = game.step(dir);
+  if (res.moved && before) {
+    const after: Record<VizTableKey, VizSnapshot> = {
+      items: vizTableSnapshot(game.items),
+      inventory: vizTableSnapshot(game.inventory),
+    };
+    const changes = [
+      ...diffVizTable("items", game.items, before.items, after.items),
+      ...diffVizTable("inventory", game.inventory, before.inventory, after.inventory),
+    ];
+    applyVizChanges(changes);
+    vizPendingChanges = changes;
+  }
   if (res.damaged) flashHurt();
   renderAll();
   if (res.events.length > 0) addLog(res.events, game.steps);
   if (game.over()) {
+    if (!currentGameRecorded) {
+      currentGameRecorded = true;
+      if (game.won) totalWins++;
+      else totalLosses++;
+      saveRecord();
+      updateRecordDisplay();
+    }
     stopDemo();
     showOverlay(game);
   }
@@ -692,6 +960,8 @@ function boot(): void {
   treasuresValueEl = byId("treasures-value");
   stepsValueEl = byId("steps-value");
   statusValueEl = byId("status-value");
+  recordValueEl = byId("record-value");
+  updateRecordDisplay();
   stEntriesEl = byId("st-entries");
   stBucketsEl = byId("st-buckets");
   stLoadEl = byId("st-load");
@@ -704,9 +974,13 @@ function boot(): void {
   stMaxProbeEl = byId("st-maxprobe");
   stItemsEl = byId("st-items");
   stInventoryEl = byId("st-inventory");
-  stFlagsEl = byId("st-flags");
-  logListEl = byId("log-list");
-  logCountEl = byId("log-count");
+  const vizTables: VizTableKey[] = ["items", "inventory"];
+  for (const t of vizTables) {
+    vizBucketsEls[t] = byId("viz-" + t + "-buckets");
+    vizMetaEls[t] = byId("viz-" + t + "-meta");
+    vizOpEls[t] = byId("viz-" + t + "-op");
+    vizCardEls[t] = byId("viz-card-" + t);
+  }
   btnDemoEl = byId("btn-demo") as HTMLButtonElement;
 
   cellEls = [];

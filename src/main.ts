@@ -5,7 +5,7 @@
  * 规则: @玩家 #墙 .地板 E出口 T宝物 K钥匙 D锁门 ^陷阱。T 得宝物, K 得钥匙, 持钥匙
  *       撞 D 开门并消耗钥匙, ^ 扣 2 HP (初始 6, 归零失败); 带 >=1 宝物走上 E 获胜。
  *       同一种子生成同一地牢; 钥匙在门前可达区, 陷阱不阻断必胜路线, 故必定可通关。
- * 存储: cells / items / inventory / flags / MOVES / KEYMAP 全是手写 HashMap, 无 JS Map/Set。
+ * 存储: cells / items / inventory / MOVES / KEYMAP 全是手写 HashMap, 无 JS Map/Set; 胜负用布尔字段记录。
  * 复杂度: HashMap get/set/has/delete 均摊 O(1); 装载因子 > 0.75 扩到下一素数并全量
  *       rehash (单次 O(n), 均摊 O(1)); 单步移动 O(1); 生成与 BFS O(R*C) (29*13)。
  */
@@ -208,7 +208,8 @@ function dirLabel(dir: string): string {
 }
 class Game {
   inventory = new HashMap<string, number>(5);
-  flags = new HashMap<string, boolean>(5);
+  won = false;
+  lost = false;
   hp = PLAYER_HP;
   steps = 0;
   seed: number; cells: HashMap<string, Cell>; items: HashMap<string, Item>; px: number; py: number;
@@ -216,15 +217,16 @@ class Game {
     this.seed = seed;
     const d = generate(seed);
     this.cells = d.cells; this.items = d.items; this.px = d.sx; this.py = d.sy;
-    this.inventory.set("keys", 0); this.inventory.set("treasures", 0);
   }
-  over(): boolean { return this.flags.has("won") || this.flags.has("lost"); }
+  over(): boolean { return this.won || this.lost; }
   result(): string {
-    if (this.flags.has("won")) return `胜利! 带着 ${this.inventory.get("treasures")} 件宝物逃出地牢`;
-    return this.flags.has("lost") ? "失败! 你倒在了陷阱中" : "未结束 (脚本已执行完)";
+    if (this.won) return `胜利! 带着 ${this.inventory.get("treasures")} 件宝物逃出地牢`;
+    return this.lost ? "失败! 你倒在了陷阱中" : "未结束 (脚本已执行完)";
   }
   private add(key: string, delta: number): number {
-    const next = (this.inventory.get(key) ?? 0) + delta; this.inventory.set(key, next); return next;
+    const next = (this.inventory.get(key) ?? 0) + delta;
+    if (next <= 0) this.inventory.delete(key); else this.inventory.set(key, next);
+    return next;
   }
   step(dir: string): string[] {
     const events: string[] = [];
@@ -237,7 +239,7 @@ class Game {
     if (cell.door) {
       const keys = this.inventory.get("keys") ?? 0;
       if (keys === 0) return ["锁门挡路，需要先找到钥匙 K"];
-      cell.door = false; this.inventory.set("keys", keys - 1);
+      cell.door = false; this.add("keys", -1);
       events.push("用掉 1 把钥匙打开了锁门");
     }
     this.px = nx; this.py = ny; this.steps++;
@@ -248,10 +250,10 @@ class Game {
       else if (item === "key") events.push(`拾取钥匙! 现有钥匙 ${this.add("keys", 1)} 把`);
       else { this.hp = Math.max(0, this.hp - TRAP_DAMAGE); events.push(`踩中陷阱! HP -${TRAP_DAMAGE} (剩余 ${this.hp})`); }
     }
-    if (this.hp === 0) { this.flags.set("lost", true); events.push("你倒在了陷阱里…… 游戏失败"); return events; }
+    if (this.hp === 0) { this.lost = true; events.push("你倒在了陷阱里…… 游戏失败"); return events; }
     if (cell.exit) {
       const treasures = this.inventory.get("treasures") ?? 0;
-      if (treasures >= 1) { this.flags.set("won", true); events.push(`带着 ${treasures} 件宝物抵达出口，寻宝成功!`); }
+      if (treasures >= 1) { this.won = true; events.push(`带着 ${treasures} 件宝物抵达出口，寻宝成功!`); }
       else events.push("已到出口，但至少要带 1 件宝物才能离开");
     }
     return events;
@@ -275,7 +277,7 @@ class Game {
   statsLines(): string {
     const m = this.cells.stats(), it = this.items.stats(), inv = this.inventory.stats();
     return `哈希表(地图): entries=${m.entries} buckets=${m.buckets} load=${m.load.toFixed(3)} rehashes=${m.rehashes} collisions=${m.collisions} avgProbe=${m.avgProbe.toFixed(2)} maxProbe=${m.maxProbe}\n` +
-      `哈希表(其他): 道具 entries=${it.entries} buckets=${it.buckets} collisions=${it.collisions} | 背包 entries=${inv.entries} buckets=${inv.buckets} | 标记 entries=${this.flags.size} buckets=${this.flags.stats().buckets}`;
+      `哈希表(其他): 道具 entries=${it.entries} buckets=${it.buckets} collisions=${it.collisions} | 背包 entries=${inv.entries} buckets=${inv.buckets}`;
   }
 }
 function runScript(game: Game, script: string, label: string): void {
