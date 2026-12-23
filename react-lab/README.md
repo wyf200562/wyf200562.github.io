@@ -1,7 +1,7 @@
 # react-lab · 地牢寻宝 React 界面实验
 
-把 `hash-dungeon` 的完整游戏逻辑（手写 `HashMap` + `Game` + 随机地牢生成 + 自动演示 + localStorage 战绩）
-原样移植进一个独立的 **React 19 + TypeScript + Vite** 工程，并用几套 React 生态库重做界面：
+`hash-dungeon` 的完整游戏逻辑（手写 `HashMap` + `Game` + 随机地牢生成 + 自动演示 + localStorage 战绩）
+都在这个 **React 19 + TypeScript + Vite** 工程里，并用几套 React 生态库构建界面：
 
 - **Motion（`motion` 包，`motion/react`）**：玩家棋子的 spring 位移、哈希表节点的 FLIP 搬移（`LayoutGroup` + `layoutId`）、
   插入 / 删除的 `AnimatePresence`、结算弹层进出场、日志与轨迹滑入。
@@ -10,7 +10,6 @@
   `AnimatedGridPattern`（顶栏背景网格与闪烁方格）。
 - **Recharts**：Load Factor 随步数变化折线图、道具表桶负载分布柱状图。
 
-`playground/` 未做任何改动；原有 `web/` 构建脚本与 `index.html` 也未改动。
 
 ---
 
@@ -20,7 +19,7 @@
 cd react-lab
 npm install          # 首次安装依赖
 
-npm run dev          # 开发服务器：http://localhost:5174 （严格模式，避开 playground 的 5173）
+npm run dev          # 开发服务器：http://localhost:5174
 npm run lint         # ESLint 扁平配置 + 类型感知规则
 npm run build        # tsc --noEmit && vite build → dist/
 npm run preview      # 预览构建产物：http://localhost:4174
@@ -78,7 +77,7 @@ react-lab/
 
 ## 游戏逻辑移植
 
-`src/game/*` 与 `web/main.ts` 一一对应，规则、常量、随机序列完全一致（相同种子生成相同地牢）：
+`src/game/*` 保存完整规则、常量与随机序列（相同种子生成相同地牢）：
 
 - `cells`、`items`、`inventory`（`HashMap<string, number>(5)`）、`MOVES`、`KEYMAP` 全部是手写 `HashMap`。
   游戏数据不使用 JS 内置 `Map` / `Set`，也不拿普通对象当字典；`viz.ts` 的 diff 临时索引也换成了手写 `HashMap`。
@@ -86,7 +85,7 @@ react-lab/
 - 每次移动前后各拍一次快照，用 `diffSnapshots()` 推断 `insert / update / delete / move(rehash)`、命中桶、探测次数，
   用于高亮节点、显示操作说明、驱动动画 key。
 - 自动演示、`winnable()` 必胜路线校验、扣血、开门、胜负判定与 `localStorage` 战绩（键 `hash-dungeon-record-v1`）
-  都与 `web/main.ts` 相同；一局结束后点击「再来一局」不会重置战绩。
+  一局结束后点击「再来一局」不会重置战绩。
 
 ---
 
@@ -139,7 +138,7 @@ react-lab/
 本项目也未引入 Prettier 配置（源码按 110 列手工/一次性格式化）。
 
 **版本选择说明**：`typescript-eslint@8.77` 的 peer 范围是 `typescript >=4.8.4 <6.1.0`，因此这里锁定
-`typescript ~6.0.3`（`playground/` 里的 TS 7.1 目前不被 typescript-eslint 支持）。其余依赖随 2026-12 的 npm latest。
+`typescript ~6.0.3`（新版 typescript-eslint 尚未支持 TS 7.x）。其余依赖随 2026-12 的 npm latest。
 如果以后 typescript-eslint 支持 TS 7，可以直接升级，无需改配置。
 
 ---
@@ -161,7 +160,7 @@ react-lab/
   主包约 493 kB（gzip ≈ 164 kB），构建时不再出现 500 kB 体积警告。
 - **键盘事件**：全局 `keydown` 在焦点位于 `input / textarea / select / contentEditable` 时直接返回（也不拦截方向键），
   所以在沙盒输入框里打 `wasd` 不会误移动角色。
-- **战绩存储**：`localStorage` 被禁用时静默降级为仅本次会话有效（与 `web/main.ts` 一致）；本工程没有后端。
+- **战绩存储**：`localStorage` 被禁用时静默降级为仅本次会话有效；本工程没有后端。
 - **数字滚动**：`NumberTicker` 沿用 Magic UI 的弹簧参数，首次进入视口时从 0 滚到目标值（约 2 秒），
   截图或自动化测试如果卡在动画中途可能读到中间值，等待 1 秒以上即可。
 - **可访问性**：棋盘是 `role="img"` + `aria-label`，方向键与图标按钮有 `aria-label` / `title`，
