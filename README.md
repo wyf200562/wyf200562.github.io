@@ -1,7 +1,8 @@
-# react-lab · 地牢寻宝 React 界面实验
+# 地牢寻宝 · Hash Dungeon
 
-`hash-dungeon` 的完整游戏逻辑（手写 `HashMap` + `Game` + 随机地牢生成 + 自动演示 + localStorage 战绩）
-都在这个 **React 19 + TypeScript + Vite** 工程里，并用几套 React 生态库构建界面：
+手写 HashMap 驱动的浏览器地牢冒险，使用 **React 19 + TypeScript + Vite** 构建：
+
+游戏逻辑（手写 `HashMap` + `Game` + 随机地牢生成 + 自动演示 + localStorage 战绩）全部在 `src/game/` 里，不依赖 React；界面用几套 React 生态库实现：
 
 - **Motion（`motion` 包，`motion/react`）**：玩家棋子的 spring 位移、哈希表节点的 FLIP 搬移（`LayoutGroup` + `layoutId`）、
   插入 / 删除的 `AnimatePresence`、结算弹层进出场、日志与轨迹滑入。
@@ -16,7 +17,6 @@
 ## 快速开始
 
 ```bash
-cd react-lab
 npm install          # 首次安装依赖
 
 npm run dev          # 开发服务器：http://localhost:5174
@@ -41,7 +41,7 @@ npm run preview      # 预览构建产物：http://localhost:4174
 ## 目录结构
 
 ```
-react-lab/
+hash-dungeon/
 ├─ index.html                  # 入口 HTML（含 favicon / 中文 meta）
 ├─ vite.config.ts              # react + @tailwindcss/vite；端口 5174，@ → ./src
 ├─ tsconfig.json               # 单 tsconfig，strict + noUnusedLocals + verbatimModuleSyntax
