@@ -35,8 +35,6 @@ export class Game {
     this.items = d.items;
     this.px = d.sx;
     this.py = d.sy;
-    this.inventory.set("keys", 0);
-    this.inventory.set("treasures", 0);
   }
 
   over(): boolean {
@@ -52,9 +50,11 @@ export class Game {
     return this.lost ? "失败! 你倒在了陷阱中" : "未结束";
   }
 
+  /** 背包从空表起步：第一次拾取才插入键；数量归零时删除该键 */
   private add(key: string, delta: number): number {
     const next = (this.inventory.get(key) ?? 0) + delta;
-    this.inventory.set(key, next);
+    if (next <= 0) this.inventory.delete(key);
+    else this.inventory.set(key, next);
     return next;
   }
 
@@ -81,7 +81,7 @@ export class Game {
         return { moved: false, events, damaged: false };
       }
       cell.door = false;
-      this.inventory.set("keys", keys - 1);
+      this.add("keys", -1);
       events.push({ text: "用掉 1 把钥匙打开了锁门", kind: "door" });
     }
     this.px = nx;
