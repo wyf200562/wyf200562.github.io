@@ -45,7 +45,12 @@ function hashKey(key: string | number): number {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-/** 手写哈希表：链地址法 + 素数桶数 + 装载因子 0.75 扩容；支持 string / number 键。 */
+// buckets = [
+//   [ ["hp", 10], ["mp", 5] ],   // 桶 0：链里有 2 个元素
+//   [],                          // 桶 1：空
+//   [ ["gold", 99] ]             // 桶 2：链里有 1 个元素
+// ]
+/** 链地址法 + 素数桶数 + 装载因子 0.75 扩容；支持 string / number 键。 */
 export class HashMap<K extends string | number, V> {
   private buckets: Array<Array<[K, V]>> = [];
   count = 0;
